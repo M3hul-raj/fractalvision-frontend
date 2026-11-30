@@ -15,7 +15,7 @@ Every claim below is tied to a command you can re-run locally or in CI. Observed
   3. `/explorer` (`src/app/explorer/page.tsx`) — Fractal Explorer (5 mathematical fractal generators, pan/zoom lightbox, theoretical vs computed $D$)
   4. `/benchmarks` (`src/app/benchmarks/page.tsx`) — WebAssembly Benchmark (client-side JS vs Emscripten C++ WASM timing & parity)
   5. `/coastline-paradox` (`src/app/coastline-paradox/page.tsx`) — Coastline Paradox Demo (~25,601-pt procedural coastline, greedy ruler walker, HTML5 Canvas zoom/pan, Richardson D3 plot)
-  6. `/gallery` (`src/app/gallery/page.tsx`) — Dissertation Gallery (filter/sort/inspect 12 Supabase specimens with inline D3 charts)
+  6. `/gallery` (`src/app/gallery/page.tsx`) — Dissertation Gallery (filter/sort/inspect 12 Supabase specimens, 11 with images, with inline D3 charts)
 - **Static pages (3):** `/` (`src/app/page.tsx`), `/methodology` (`src/app/methodology/page.tsx`), `/limitations` (`src/app/limitations/page.tsx`).
 - **Proof command:** `find src/app -name page.tsx | sort` (or `Get-ChildItem -Recurse -Filter page.tsx src\app` on Windows).
 

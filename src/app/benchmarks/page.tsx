@@ -5,7 +5,18 @@ import PageShell from "@/components/layout/PageShell";
 import BenchmarkChart from "@/components/benchmarks/BenchmarkChart";
 import { loadImageAsBinary } from "@/lib/wasm/imageProcessor";
 import { runBoxCountingJs, type JsAnalysisResult } from "@/lib/wasm/boxCountingJs";
-import { runBoxCountingWasm } from "@/lib/wasm/boxCountingWasm";
+import { initBoxCountingWasm, runBoxCountingWasmSync } from "@/lib/wasm/boxCountingWasm";
+
+const WARMUP_RUNS = 3;
+const BENCHMARK_RUNS = 9;
+
+function computeMedian(samples: number[]): number {
+  const sorted = [...samples].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? sorted[mid]
+    : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 
 // ---------------------------------------------------------------------------
 // Types
@@ -53,19 +64,43 @@ export default function BenchmarksPage() {
       setPixelCount(pixels.length);
 
       setStatus("running");
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-      // --- JavaScript run ---
-      const t0 = performance.now();
-      const jsResult = runBoxCountingJs(pixels, width, height);
-      const jsTime = performance.now() - t0;
+      await initBoxCountingWasm();
 
-      // --- WebAssembly run ---
-      const t1 = performance.now();
-      const wasmResult = await runBoxCountingWasm(pixels, width, height);
-      const wasmTime = performance.now() - t1;
+      // Warm up both V8 JIT and the instantiated WASM module before timing.
+      for (let i = 0; i < WARMUP_RUNS; i++) {
+        runBoxCountingJs(pixels, width, height);
+        runBoxCountingWasmSync(pixels, width, height);
+      }
 
-      setJsRun({ result: jsResult, timeMs: jsTime });
-      setWasmRun({ result: wasmResult, timeMs: wasmTime });
+      const jsTimes: number[] = [];
+      const wasmTimes: number[] = [];
+      let jsResult!: JsAnalysisResult;
+      let wasmResult!: JsAnalysisResult;
+
+      for (let i = 0; i < BENCHMARK_RUNS; i++) {
+        if (i % 2 === 0) {
+          const t0 = performance.now();
+          jsResult = runBoxCountingJs(pixels, width, height);
+          jsTimes.push(performance.now() - t0);
+
+          const t1 = performance.now();
+          wasmResult = runBoxCountingWasmSync(pixels, width, height);
+          wasmTimes.push(performance.now() - t1);
+        } else {
+          const t1 = performance.now();
+          wasmResult = runBoxCountingWasmSync(pixels, width, height);
+          wasmTimes.push(performance.now() - t1);
+
+          const t0 = performance.now();
+          jsResult = runBoxCountingJs(pixels, width, height);
+          jsTimes.push(performance.now() - t0);
+        }
+      }
+
+      setJsRun({ result: jsResult, timeMs: computeMedian(jsTimes) });
+      setWasmRun({ result: wasmResult, timeMs: computeMedian(wasmTimes) });
       setStatus("done");
     } catch (err: unknown) {
       const message =
@@ -411,10 +446,12 @@ export default function BenchmarksPage() {
 
             {/* Row 5 — Technical note */}
             <p className="text-xs text-gray-500 leading-relaxed">
-              Both implementations run entirely in the browser. The WebAssembly
-              module compiles the identical box-counting algorithm written in
-              C++ via Emscripten 6.0.0. No server requests are made during
-              benchmarking.
+              Both implementations run entirely in the browser (median of{" "}
+              {BENCHMARK_RUNS} alternating runs after {WARMUP_RUNS} warm-up
+              runs, with dark-foreground Otsu polarity matching the backend).
+              The WebAssembly module compiles the identical box-counting
+              algorithm written in C++ via Emscripten 6.0.0. No server requests
+              are made during benchmarking.
             </p>
           </div>
         )}

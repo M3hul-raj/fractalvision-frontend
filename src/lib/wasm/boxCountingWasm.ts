@@ -87,18 +87,26 @@ async function getModule(): Promise<EmscriptenBoxCountingModule> {
 // ---------------------------------------------------------------------------
 
 /**
- * Run the box-counting + OLS regression pipeline via WebAssembly.
- *
- * Copies pixel bytes into WASM linear memory, executes _wasm_run_analysis
- * writing directly into a reusable Float64 output buffer, reads back the
- * numeric fields from HEAPF64, and frees the input buffer.
+ * Preload and instantiate the Emscripten WASM module and reusable output buffer
+ * so callers can warm up before timing.
  */
-export async function runBoxCountingWasm(
+export async function initBoxCountingWasm(): Promise<void> {
+  await getModule();
+}
+
+/**
+ * Run the box-counting + OLS regression pipeline synchronously against an
+ * already-initialized WASM module.
+ */
+export function runBoxCountingWasmSync(
   pixels: Uint8Array,
   width: number,
   height: number,
-): Promise<JsAnalysisResult> {
-  const mod = await getModule();
+): JsAnalysisResult {
+  if (_module === null) {
+    throw new Error("WASM module not initialized; call initBoxCountingWasm() first");
+  }
+  const mod = _module;
 
   const pixelPtr = mod._malloc(pixels.length);
   if (pixelPtr === 0) throw new Error("WASM malloc failed (out of memory)");
@@ -123,4 +131,20 @@ export async function runBoxCountingWasm(
   } finally {
     mod._free(pixelPtr);
   }
+}
+
+/**
+ * Run the box-counting + OLS regression pipeline via WebAssembly.
+ *
+ * Copies pixel bytes into WASM linear memory, executes _wasm_run_analysis
+ * writing directly into a reusable Float64 output buffer, reads back the
+ * numeric fields from HEAPF64, and frees the input buffer.
+ */
+export async function runBoxCountingWasm(
+  pixels: Uint8Array,
+  width: number,
+  height: number,
+): Promise<JsAnalysisResult> {
+  await initBoxCountingWasm();
+  return runBoxCountingWasmSync(pixels, width, height);
 }

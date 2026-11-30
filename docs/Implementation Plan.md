@@ -27,7 +27,7 @@
 3. Box-counting algorithm runs across multiple scales (powers of 2)
 4. Linear regression on log(1/box_size) vs log(count) yields the **fractal dimension D** and **R² score**
 5. Results are visualized with interactive charts, grid overlays, and interpretive labels
-6. Users can compare against 12 dissertation specimens stored in Supabase
+6. Users can compare against 12 dissertation specimens (11 with images and box-count overlays) stored in Supabase
 7. Standard mathematical fractals (Koch, Sierpiński, Cantor) validate the algorithm
 8. Client-side WASM benchmark compares JavaScript vs WebAssembly performance
 9. Interactive Coastline Paradox demo lets users explore the Richardson effect with zoom/pan
@@ -236,7 +236,7 @@ No server requests. Entirely client-side.
 
 Two read-only tables, pre-seeded. Versioned SQL migrations live in `fractalvision-backend/migrations/` (`0001_initial_schema.sql`, `0002_seed_reference_data.sql`).
 
-### `specimens` table (12 rows: 7 leaves + 5 coastlines)
+### `specimens` table (12 rows: 7 leaves + 5 coastlines; 11 with stored images)
 
 ```sql
 CREATE TABLE specimens (
@@ -689,7 +689,7 @@ JSON is built manually with `std::ostringstream` — no external JSON libraries.
 - Built gallery page with filter bar (All/Leaves/Coastlines), sort dropdown, loading skeletons, error/empty states
 - Built `SpecimenCard.tsx` with type badges, complexity class, D/R² hero numbers, and specimen image rendering
 - Built `SpecimenDetail.tsx` with inline D3 log-log chart and full specimen data panel
-- Python script (`scripts/upload_images.py`) uploaded all dissertation images to Supabase Storage
+- Python script (`scripts/upload_images.py`) uploaded 11 of 12 dissertation specimen images to Supabase Storage (`Coastline 2` original image unavailable)
 
 ### ✅ Phase 5: Reliability Dashboard (COMPLETE)
 
