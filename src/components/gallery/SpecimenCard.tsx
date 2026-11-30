@@ -39,7 +39,7 @@ export default function SpecimenCard({ specimen, onClick }: SpecimenCardProps) {
         </>
       ) : (
         <div className="w-full h-40 bg-gray-700/50 flex items-center justify-center">
-          <span className="text-gray-500 text-sm">No image</span>
+          <span className="text-gray-500 text-sm">Original image unavailable</span>
         </div>
       )}
 

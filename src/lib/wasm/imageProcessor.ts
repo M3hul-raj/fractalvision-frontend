@@ -65,8 +65,10 @@ function otsuThreshold(grayscale: Uint8ClampedArray): number {
 
 /**
  * Load an image File, resize to ≤1024 px on the longest side, convert to
- * grayscale, apply Otsu thresholding, and return a binary pixel array
- * (255 = foreground, 0 = background) plus the final canvas dimensions.
+ * grayscale, apply Otsu thresholding with dark foreground polarity
+ * (255 = foreground where pixel <= threshold, 0 = background, matching the
+ * backend's cv2.THRESH_BINARY_INV), and return a binary pixel array plus the
+ * final canvas dimensions.
  */
 export async function loadImageAsBinary(
   file: File,
@@ -115,11 +117,11 @@ export async function loadImageAsBinary(
       gray[i] = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
     }
 
-    // Otsu threshold → binary image
+    // Otsu threshold → binary image (dark pixels are foreground, matching backend THRESH_BINARY_INV)
     const threshold = otsuThreshold(gray);
     const pixels = new Uint8Array(w * h);
     for (let i = 0; i < gray.length; i++) {
-      pixels[i] = gray[i] > threshold ? 255 : 0;
+      pixels[i] = gray[i] <= threshold ? 255 : 0;
     }
 
     return { pixels, width: w, height: h };

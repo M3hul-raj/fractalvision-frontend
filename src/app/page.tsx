@@ -63,8 +63,8 @@ export default function HomePage() {
                 {/* Stats */}
                 <div className="flex-1 max-w-4xl grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 text-center">
                   <div className="flex flex-col items-center md:border-r border-gray-800/50">
-                    <span className="text-4xl font-bold text-white mb-1">11</span>
-                    <span className="text-sm text-gray-500 font-medium">Specimens Analyzed</span>
+                    <span className="text-4xl font-bold text-white mb-1">12</span>
+                    <span className="text-sm text-gray-500 font-medium">Specimens (11 with images)</span>
                   </div>
                   <div className="flex flex-col items-center md:border-r border-gray-800/50">
                     <span className="text-4xl font-bold text-white mb-1">1.35–1.99</span>
@@ -209,7 +209,7 @@ export default function HomePage() {
               },
               {
                 title: "Specimen Comparison Engine",
-                desc: "Overlay your log-log regression line against 11 dissertation specimens on a shared auto-scaled D3 chart. ΔD computed instantly.",
+                desc: "Overlay your log-log regression line against the dissertation dataset (12 specimens, 11 with images & box-count data) on a shared auto-scaled D3 chart. ΔD computed instantly.",
                 icon: (
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-400">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" />

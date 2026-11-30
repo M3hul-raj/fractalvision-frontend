@@ -31,7 +31,7 @@ flowchart LR
     end
 
     subgraph Supabase["Supabase (Managed PostgreSQL + Storage)"]
-        DB["specimens (12 rows)\nstandard_fractals (5 rows)"]
+        DB["specimens (12 rows · 11 w/ images)\nstandard_fractals (5 rows)"]
         STR["Specimen Image Bucket"]
     end
 
@@ -53,7 +53,7 @@ The app exposes **9 Next.js App Router pages**: **6 interactive modules** and **
 | 3 | `/explorer` | Interactive | Generate 5 standard mathematical fractals (Cantor Set, Koch Curve, Koch Snowflake, Sierpiński Triangle, Sierpiński Carpet) across configurable iterations, inspect in a pan/zoom lightbox, and compare computed vs theoretical $D$. |
 | 4 | `/benchmarks` | Interactive | Client-side Otsu preprocessing and `performance.now()` comparison between pure TypeScript (`boxCountingJs.ts`) and Emscripten C++ WebAssembly (`box_counting.wasm`). |
 | 5 | `/coastline-paradox` | Interactive | Client-side Richardson coastline paradox simulation (~25,601-point fractal coastline, greedy ruler walker 5–100 px, interactive HTML5 Canvas zoom/pan + minimap, D3 power-law curve). |
-| 6 | `/gallery` | Interactive | Browse, filter (`All`/`Leaves`/`Coastlines`), and sort 12 dissertation specimens stored in Supabase Postgres, with modal inspection and inline D3 log-log plots. |
+| 6 | `/gallery` | Interactive | Browse, filter (`All`/`Leaves`/`Coastlines`), and sort 12 dissertation specimens (11 with images) stored in Supabase Postgres, with modal inspection and inline D3 log-log plots. |
 | — | `/`, `/methodology`, `/limitations` | Static | Landing overview and 2 scientific documentation pages. |
 
 ---
@@ -136,5 +136,5 @@ npm run smoke      # Post-deploy live check (frontend 200, /health, CORS, 415 di
 - **Raster quantization & finite scale range:** Box-counting operates on pixel grids resized to max `1024 px` across powers of 2 (`4..min(w,h)/4`). Diagonal aliasing and finite iteration depths produce 1–5% error vs continuous Hausdorff/theoretical dimensions; client-side JS/WASM uses a single grid origin (causing ~0.10 underestimation on `sierpinski_carpet`), whereas the backend uses 4 grid offsets.
 - **Preprocessing sensitivity:** Computed $D$ describes the *binarized mask*, not the raw physical specimen; illumination gradients, noise, or manual threshold choices shift $D$.
 - **WASM scope:** WASM is used only on `/benchmarks`; while the typed-array ABI eliminated JSON overhead, V8 TurboFan executes flat `Uint8Array` loops fast enough that realistic WASM gains are `~1.7×–2.1×` (tied on tiny `128×128` sparse inputs).
-- **No server-side analysis persistence:** Results live only in browser Zustand/session storage and PDF exports; `/gallery` reads a static 12-specimen dataset.
+- **No server-side analysis persistence:** Results live only in browser Zustand/session storage and PDF exports; `/gallery` reads a static 12-specimen dataset (11 with stored specimen images; `Coastline 2` lacks an original image).
 - **Backend cold starts / hosting constraints:** Cloud Run scales to zero when idle; keep-alive cron pings reduce cold starts, while Vercel Hobby requires strictly non-commercial usage.
