@@ -58,73 +58,85 @@ const defaultSlot: SlotState = {
 const splitCompareStorage: StateStorage = {
   getItem: (name) => {
     if (typeof window === 'undefined') return null;
-    const settingsStr = localStorage.getItem(`${name}-settings`);
-    const sessionStr = sessionStorage.getItem(`${name}-session`);
+    try {
+      const settingsStr = localStorage.getItem(`${name}-settings`);
+      const sessionStr = sessionStorage.getItem(`${name}-session`);
 
-    const parsedSettings = settingsStr ? JSON.parse(settingsStr) : { state: {} };
-    const parsedSession = sessionStr ? JSON.parse(sessionStr) : { state: {} };
+      const parsedSettings = settingsStr ? JSON.parse(settingsStr) : { state: {} };
+      const parsedSession = sessionStr ? JSON.parse(sessionStr) : { state: {} };
 
-    const settingsState = parsedSettings.state ?? {};
-    const sessionState = parsedSession.state ?? {};
+      const settingsState = parsedSettings.state ?? {};
+      const sessionState = parsedSession.state ?? {};
 
-    // Deep merge slots: settings first, then session overlays result fields
-    const mergeSlot = (key: 'A' | 'B') => ({
-      ...defaultSlot,
-      ...(settingsState[key] ?? {}),
-      ...(sessionState[key] ?? {}),
-    });
+      // Deep merge slots: settings first, then session overlays result fields
+      const mergeSlot = (key: 'A' | 'B') => ({
+        ...defaultSlot,
+        ...(settingsState[key] ?? {}),
+        ...(sessionState[key] ?? {}),
+      });
 
-    return JSON.stringify({
-      state: {
-        A: mergeSlot('A'),
-        B: mergeSlot('B'),
-      },
-      version: parsedSettings.version || 0,
-    });
+      return JSON.stringify({
+        state: {
+          A: mergeSlot('A'),
+          B: mergeSlot('B'),
+        },
+        version: parsedSettings.version || 0,
+      });
+    } catch {
+      return null;
+    }
   },
 
   setItem: (name, value) => {
     if (typeof window === 'undefined') return;
-    const parsed = JSON.parse(value);
-    const state = parsed.state;
+    try {
+      const parsed = JSON.parse(value);
+      const state = parsed.state;
 
-    const pickSlotSettings = (slot: SlotState) => ({
-      sourceType: slot.sourceType,
-      thresholdMethod: slot.thresholdMethod,
-      thresholdValue: slot.thresholdValue,
-      analysisMode: slot.analysisMode,
-      selectedSpecimen: slot.selectedSpecimen,
-    });
+      const pickSlotSettings = (slot: SlotState) => ({
+        sourceType: slot.sourceType,
+        thresholdMethod: slot.thresholdMethod,
+        thresholdValue: slot.thresholdValue,
+        analysisMode: slot.analysisMode,
+        selectedSpecimen: slot.selectedSpecimen,
+      });
 
-    const pickSlotSession = (slot: SlotState) => ({
-      result: slot.result,
-      binaryImageUrl: slot.binaryImageUrl,
-    });
+      const pickSlotSession = (slot: SlotState) => ({
+        result: slot.result,
+        binaryImageUrl: slot.binaryImageUrl,
+      });
 
-    const settingsState = {
-      A: pickSlotSettings(state.A),
-      B: pickSlotSettings(state.B),
-    };
+      const settingsState = {
+        A: pickSlotSettings(state.A),
+        B: pickSlotSettings(state.B),
+      };
 
-    const sessionState = {
-      A: pickSlotSession(state.A),
-      B: pickSlotSession(state.B),
-    };
+      const sessionState = {
+        A: pickSlotSession(state.A),
+        B: pickSlotSession(state.B),
+      };
 
-    localStorage.setItem(
-      `${name}-settings`,
-      JSON.stringify({ state: settingsState, version: parsed.version })
-    );
-    sessionStorage.setItem(
-      `${name}-session`,
-      JSON.stringify({ state: sessionState, version: parsed.version })
-    );
+      localStorage.setItem(
+        `${name}-settings`,
+        JSON.stringify({ state: settingsState, version: parsed.version })
+      );
+      sessionStorage.setItem(
+        `${name}-session`,
+        JSON.stringify({ state: sessionState, version: parsed.version })
+      );
+    } catch {
+      // Ignore storage quota or restricted-mode errors
+    }
   },
 
   removeItem: (name) => {
     if (typeof window === 'undefined') return;
-    localStorage.removeItem(`${name}-settings`);
-    sessionStorage.removeItem(`${name}-session`);
+    try {
+      localStorage.removeItem(`${name}-settings`);
+      sessionStorage.removeItem(`${name}-session`);
+    } catch {
+      // Ignore restricted-mode storage errors
+    }
   },
 };
 
@@ -161,17 +173,23 @@ export const useCompareStore = create<CompareStore>()(
         })),
 
       setSlotFile: (slot, file, originalImageUrl) =>
-        set((state) => ({
-          [slot]: {
-            ...state[slot],
-            file,
-            originalImageUrl,
-            sourceType: "upload",
-            result: null,
-            binaryImageUrl: null,
-            error: null,
-          },
-        })),
+        set((state) => {
+          const prevUrl = state[slot].originalImageUrl;
+          if (prevUrl && prevUrl !== originalImageUrl && prevUrl.startsWith("blob:")) {
+            URL.revokeObjectURL(prevUrl);
+          }
+          return {
+            [slot]: {
+              ...state[slot],
+              file,
+              originalImageUrl,
+              sourceType: "upload",
+              result: null,
+              binaryImageUrl: null,
+              error: null,
+            },
+          };
+        }),
 
       setSlotResult: (slot, result) =>
         set((state) => ({
@@ -223,9 +241,15 @@ export const useCompareStore = create<CompareStore>()(
         })),
 
       resetSlot: (slot) =>
-        set(() => ({
-          [slot]: { ...defaultSlot },
-        })),
+        set((state) => {
+          const prevUrl = state[slot].originalImageUrl;
+          if (prevUrl?.startsWith("blob:")) {
+            URL.revokeObjectURL(prevUrl);
+          }
+          return {
+            [slot]: { ...defaultSlot },
+          };
+        }),
     }),
     {
       name: 'fractalvision-compare-store',

@@ -77,7 +77,10 @@ async function getModule(): Promise<EmscriptenBoxCountingModule> {
     }
     _module = mod;
     return mod;
-  })();
+  })().catch((err) => {
+    _loadPromise = null;
+    throw err;
+  });
 
   return _loadPromise;
 }
