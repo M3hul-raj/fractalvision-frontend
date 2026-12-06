@@ -20,7 +20,7 @@ export default function HomePage() {
   };
 
   return (
-    <main className="flex flex-col min-h-screen bg-[#0a0a0f] text-gray-100 overflow-hidden relative">
+    <div className="flex flex-col min-h-screen bg-[#0a0a0f] text-gray-100 overflow-hidden relative">
       {/* SECTION 1 — Hero */}
       <section className="relative min-h-screen flex items-center justify-center px-4 py-20 overflow-hidden">
         {/* Overlapping radial gradient glows */}
@@ -151,7 +151,7 @@ export default function HomePage() {
               {
                 step: "03",
                 title: "Box Count",
-                desc: "Non-empty boxes counted across scales (powers of 2) with 4 grid offsets for maximum accuracy.",
+                desc: "Non-empty boxes counted across scales (powers of 2) using the minimum over 4 offsets per axis (4×4 = 16 grid shifts).",
               },
               {
                 step: "04",
@@ -287,7 +287,7 @@ export default function HomePage() {
             <motion.div variants={fadeInUp}>
               <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-6 border-b border-gray-800 pb-2">Backend</h3>
               <div className="flex flex-wrap gap-2">
-                {["FastAPI", "Python 3.14", "OpenCV", "NumPy", "SciPy", "Supabase PostgreSQL", "Uvicorn", "slowapi"].map((tech) => (
+                {["FastAPI", "Python 3.11 / 3.14", "OpenCV", "NumPy", "SciPy", "Supabase PostgreSQL", "Uvicorn", "slowapi"].map((tech) => (
                   <span key={tech} className="px-3 py-1.5 bg-amber-900/20 border border-amber-800/30 text-amber-200 text-sm rounded-full">
                     {tech}
                   </span>
@@ -311,10 +311,10 @@ export default function HomePage() {
               <div className="px-5 py-3 border border-blue-900 bg-blue-900/10 rounded-lg text-blue-300 shadow-sm">Next.js + Zustand</div>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="hidden md:block text-gray-600"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block md:hidden text-gray-600 rotate-90"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-              <div className="px-5 py-3 border border-amber-900 bg-amber-900/10 rounded-lg text-amber-300 shadow-sm">FastAPI + OpenCV</div>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="hidden md:block text-gray-600"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="block md:hidden text-gray-600 rotate-90"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-              <div className="px-5 py-3 border border-emerald-900 bg-emerald-900/10 rounded-lg text-emerald-300 shadow-sm">Supabase</div>
+              <div className="flex flex-col gap-2">
+                <div className="px-5 py-2.5 border border-amber-900 bg-amber-900/10 rounded-lg text-amber-300 shadow-sm text-center">FastAPI + OpenCV</div>
+                <div className="px-5 py-2.5 border border-emerald-900 bg-emerald-900/10 rounded-lg text-emerald-300 shadow-sm text-center">Supabase (read-only)</div>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -343,6 +343,6 @@ export default function HomePage() {
           </motion.div>
         </motion.div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -212,8 +212,8 @@ export default function MethodologyPage() {
               <p>
                 <strong>Grid offsets.</strong> A known artefact of box-counting is that the result
                 depends slightly on where the grid is anchored relative to the image. To reduce this
-                grid-alignment bias, the algorithm runs box-counting at four grid offsets per box size:
-                0, 25%, 50%, and 75% of the box size. For each scale, the minimum box count across
+                grid-alignment bias, the algorithm runs box-counting at four grid offsets per axis per box size:
+                0, 25%, 50%, and 75% of the box size (4×4 = 16 grid shifts). For each scale, the minimum box count across
                 all offsets is used rather than the average. This implements the tightest box cover —
                 a conservative bound that prevents overcounting caused by favorable grid placement
                 over the fractal pattern.

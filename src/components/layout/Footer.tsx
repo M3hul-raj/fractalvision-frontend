@@ -1,7 +1,6 @@
 /**
  * Footer component.
  */
-// TODO: Phase 11 — design and implement footer
 
 export default function Footer() {
   return (

@@ -1118,7 +1118,7 @@ export default function CoastlineParadoxPage() {
                 </span>
               </span>
               <span className="text-gray-400">
-                Measured length:{" "}
+                Fitted length:{" "}
                 <span className="text-sky-400 font-mono font-semibold">
                   {currentWalk.measuredLength}px
                 </span>
