@@ -214,9 +214,13 @@ export default function MethodologyPage() {
                 depends slightly on where the grid is anchored relative to the image. To reduce this
                 grid-alignment bias, the algorithm runs box-counting at four grid offsets per axis per box size:
                 0, 25%, 50%, and 75% of the box size (4×4 = 16 grid shifts). For each scale, the minimum box count across
-                all offsets is used rather than the average. This implements the tightest box cover —
-                a conservative bound that prevents overcounting caused by favorable grid placement
-                over the fractal pattern.
+                all offsets is used rather than the average. This implements a tighter box cover
+                to reduce overcounting from unfavorable grid placement. Note that each shifted grid
+                is formed by slicing <InlineCode>binary[start_y:, start_x:]</InlineCode> (removing
+                0 to 75% of one box along the top/left edges) rather than zero-padding — kept
+                unchanged so Analyzer Lab matches the backfilled gallery values (see the{" "}
+                <Link href="/limitations" className="text-blue-400 hover:underline">Limitations</Link>{" "}
+                page for edge-cropping details).
               </p>
             </Prose>
           </Card>
@@ -265,7 +269,7 @@ export default function MethodologyPage() {
                 },
                 {
                   term: "95% Confidence Interval",
-                  def: "The range [D − 1.96·SE, D + 1.96·SE] within which the true fractal dimension lies with 95% probability, under the OLS assumptions. A narrow CI indicates a precise, stable estimate.",
+                  def: "The Student-t interval [D − t_(0.975, N−2)·SE, D + t_(0.975, N−2)·SE] computed with scipy.stats.t.ppf (e.g., t = 3.1824 at N = 5, 2.7764 at N = 6, 2.5706 at N = 7). Wider than the asymptotic 1.96·SE normal approximation to reflect small scale counts (N − 2 degrees of freedom). Returns null (omitted / N/A) when N ≤ 2.",
                   tag: "purple",
                 },
               ].map((row) => (
@@ -280,8 +284,10 @@ export default function MethodologyPage() {
               <p className="mt-5">
                 A high R² value is the strongest single indicator of a well-behaved fractal structure.
                 It confirms that the power-law relationship holds across <em>all measured scales</em>,
-                not just locally — a requirement for meaningful fractal dimension estimation. Dissertation
-                specimens in FractalVision Lab&apos;s gallery achieve R² ≥ 0.9953.
+                not just locally — a requirement for meaningful fractal dimension estimation. The 11
+                recomputed gallery specimens achieve R² ≥ 0.9962 under this app&apos;s pipeline
+                (Coastline 2 has no stored image and retains its dissertation R² = 0.9999; the original
+                printed dissertation tables spanned R² = 0.9815 on noisy Maple to 1.0000).
               </p>
             </Prose>
           </Card>

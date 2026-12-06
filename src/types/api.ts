@@ -21,8 +21,8 @@ export type AnalysisParameters = {
 export type AnalyzeApiResponse = {
   parameters: AnalysisParameters;
   result: AnalysisResult & {
-    standard_error?: number;
-    confidence_interval?: [number, number];
+    standard_error?: number | null;
+    confidence_interval?: [number, number] | null;
     quality_score?: number;
     reliability?: 'High' | 'Medium' | 'Low';
   };

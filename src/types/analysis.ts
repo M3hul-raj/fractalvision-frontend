@@ -23,8 +23,8 @@ export type AnalysisResult = {
   fractal_dimension: number;
   r_squared: number;
   intercept: number;
-  standard_error?: number;
-  confidence_interval?: [number, number];
+  standard_error?: number | null;
+  confidence_interval?: [number, number] | null;
   box_sizes: number[];
   box_counts: number[];
   log_inverse_sizes: number[];
