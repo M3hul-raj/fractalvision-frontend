@@ -1,13 +1,14 @@
 # FractalVision Lab — Frontend
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?logo=vercel)](https://fractalvision-frontend.vercel.app)
+[![CI](https://github.com/M3hul-raj/fractalvision-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/M3hul-raj/fractalvision-frontend/actions/workflows/ci.yml)
 [![Backend API](https://img.shields.io/badge/API-Cloud%20Run-4285F4?logo=googlecloud&logoColor=white)](https://fractalvision-backend-43382945646.us-central1.run.app/api/v1/health)
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.7-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 ![FractalVision Lab Preview](public/preview.png)
 
-Interactive scientific web application for estimating the box-counting (Minkowski–Bouligand) fractal dimension of natural patterns and standard mathematical fractals.
+Interactive scientific web application for estimating the box-counting (Minkowski–Bouligand) fractal dimension of natural patterns and standard mathematical fractals. Born from an academic dissertation analyzing leaf venation and coastline geometry, it turns that research into a reproducible, visual browser lab backed by FastAPI + OpenCV and an in-browser C++/WebAssembly benchmark engine.
 
 **Live Application:** [https://fractalvision-frontend.vercel.app](https://fractalvision-frontend.vercel.app)  
 **Backend Repository:** [M3hul-raj/fractalvision-backend](https://github.com/M3hul-raj/fractalvision-backend)
@@ -48,7 +49,7 @@ The app exposes **9 Next.js App Router pages**: **6 interactive modules** and **
 
 | # | Route | Kind | What It Does |
 |---:|---|---|---|
-| 1 | `/lab` | Interactive | Upload an image, configure 3 analysis modes × 3 thresholding methods + blur/denoise/sensitivity, inspect grid overlays (`PipelineViewer` + `BoxSizeSlider`), toggle scales (`ScaleRangeSelector` live client OLS), overlay specimens, and export a 2-page PDF. |
+| 1 | `/lab` | Interactive | Upload an image, configure 3 analysis modes (with 3 thresholding methods in Full Mask mode; Boundary and Texture apply Otsu automatically) + blur/denoise/sensitivity, inspect grid overlays (`PipelineViewer` + `BoxSizeSlider`), toggle scales (`ScaleRangeSelector` live client OLS), overlay specimens, and export a 2-page PDF. |
 | 2 | `/compare` | Interactive | Side-by-side dual-slot (`A`/`B`) comparison of uploaded images or gallery specimens with independent preprocessing, overlaid `DualLogLogChart`, $\Delta D$ metrics, and Comparison PDF export. |
 | 3 | `/explorer` | Interactive | Generate 5 standard mathematical fractals (Cantor Set, Koch Curve, Koch Snowflake, Sierpiński Triangle, Sierpiński Carpet) across configurable iterations, inspect in a pan/zoom lightbox, and compare computed vs theoretical $D$. |
 | 4 | `/benchmarks` | Interactive | Client-side Otsu preprocessing and `performance.now()` comparison between pure TypeScript (`boxCountingJs.ts`) and Emscripten C++ WebAssembly (`box_counting.wasm`). |
@@ -58,11 +59,11 @@ The app exposes **9 Next.js App Router pages**: **6 interactive modules** and **
 
 ---
 
-## Tech Stack (Actual)
+## Tech Stack
 
 | Layer | Technology | Version |
 |---|---|---|
-| Framework | Next.js (App Router) | 16.2.7 |
+| Framework | Next.js (App Router) | 16.4.6 |
 | UI Library | React | 19.2.4 |
 | Language | TypeScript (strict) | ^5 |
 | Styling | Tailwind CSS | v4 |
@@ -71,6 +72,7 @@ The app exposes **9 Next.js App Router pages**: **6 interactive modules** and **
 | Animation | Framer Motion | ^12.40.0 |
 | PDF Export | jsPDF | ^4.2.1 |
 | Database Client | `@supabase/supabase-js` | ^2.107.0 |
+| Analytics | `@vercel/analytics` | ^2.0.1 |
 | WASM Toolchain | Emscripten (`emcc`) | 6.0.0 |
 | Testing | Vitest | ^4.1.10 |
 
@@ -90,6 +92,7 @@ Reproducible benchmark running `src/lib/wasm/boxCountingJs.ts` against `public/w
 | `2048×2048 (sparse 1%)` | 15.845 ms | 9.285 ms | 1.71× | WASM (1.71×) |
 | `cantor_set (1024×1024)` | 7.289 ms | 3.932 ms | 1.85× | WASM (1.85×) |
 | `koch_curve (1024×1024)` | 7.173 ms | 3.822 ms | 1.88× | WASM (1.88×) |
+| `koch_snowflake (1024×1024)` | 6.595 ms | 3.472 ms | 1.90× | WASM (1.90×) |
 | `sierpinski_triangle (1024×1024)` | 6.320 ms | 3.398 ms | 1.86× | WASM (1.86×) |
 | `sierpinski_carpet (1024×1024)` | 5.545 ms | 3.320 ms | 1.67× | WASM (1.67×) |
 
@@ -133,8 +136,14 @@ npm run smoke      # Post-deploy live check (frontend 200, /health, CORS, 415 di
 
 ## Scientific & Engineering Limitations
 
-- **Raster quantization & finite scale range:** Box-counting operates on pixel grids resized to max `1024 px` across powers of 2 (`4..min(w,h)/4`). Diagonal aliasing and finite iteration depths produce 1–5% error vs continuous Hausdorff/theoretical dimensions; client-side JS/WASM uses a single grid origin (causing ~0.10 underestimation on `sierpinski_carpet`), whereas the backend uses 4 grid offsets.
+- **Raster quantization & finite scale range:** Box-counting operates on pixel grids resized to max `1024 px` across powers of 2 (`4..min(w,h)/4`). Diagonal aliasing and finite iteration depths produce 1–5% error vs continuous Hausdorff/theoretical dimensions; client-side JS/WASM uses a single grid origin (causing ~0.10 underestimation on `sierpinski_carpet`), whereas the backend `/analyze` endpoint takes the minimum across 4 offsets per axis (`4×4 = 16` grid shifts; `/fractals/{id}/generate` uses a single-origin grid).
 - **Preprocessing sensitivity:** Computed $D$ describes the *binarized mask*, not the raw physical specimen; illumination gradients, noise, or manual threshold choices shift $D$.
 - **WASM scope:** WASM is used only on `/benchmarks`; while the typed-array ABI eliminated JSON overhead, V8 TurboFan executes flat `Uint8Array` loops fast enough that realistic WASM gains are `~1.7×–2.1×` (tied on tiny `128×128` sparse inputs).
-- **No server-side analysis persistence:** Results live only in browser Zustand/session storage and PDF exports; `/gallery` reads a static 12-specimen dataset (11 with stored specimen images; `Coastline 2` lacks an original image).
+- **No server-side analysis persistence:** Results live only in browser storage (Zustand: results in `sessionStorage`, settings in `localStorage`) and PDF exports; `/gallery` reads a static 12-specimen dataset (11 with stored specimen images; `Coastline 2` lacks an original image).
 - **Backend cold starts / hosting constraints:** Cloud Run scales to zero when idle; keep-alive cron pings reduce cold starts, while Vercel Hobby requires strictly non-commercial usage.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
