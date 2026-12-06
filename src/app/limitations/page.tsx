@@ -416,6 +416,39 @@ export default function LimitationsPage() {
                 {
                   text: (
                     <>
+                      <strong className="text-white">Shifted-grid edge cropping (kept for gallery consistency).</strong>{" "}
+                      On <code className="text-xs font-mono text-gray-300">/api/v1/analyze</code>, the
+                      4×4 = 16 shifted-grid minimum slices{" "}
+                      <code className="text-xs font-mono text-gray-300">binary[start_y:, start_x:]</code>{" "}
+                      (0 to 75% of one box size off the top and left edges) rather than zero-padding
+                      them. For patterns touching the top/left borders, this drops foreground pixels at
+                      coarse scales and biases D upward: a solid filled 800 × 600 rectangle (true
+                      Euclidean D = 2.0) yields D = 2.0523 with edge cropping versus 1.9505 with
+                      zero-padding, and across the 5 standard 1024 × 1024 fractal fixtures MAE vs.
+                      theory is 0.0510 cropped vs. 0.0353 zero-padded. This implementation is retained
+                      unchanged so Analyzer Lab matches the live backfilled gallery.
+                    </>
+                  ),
+                },
+                {
+                  text: (
+                    <>
+                      <strong className="text-white">Gallery values vs. printed dissertation tables.</strong>{" "}
+                      The 12 gallery specimens come from the original B.Sc. dissertation (Tables 5.1–5.2,
+                      preserved verbatim in the baseline SQL seed: D = 1.5061–1.9626, R² = 0.9815–1.0000).
+                      For the 11 specimens with stored images, live gallery rows were backfilled with
+                      this app&apos;s OpenCV pipeline (D = 1.3526–1.9946, R² = 0.9962–1.0000; MAE = 0.0455,
+                      mean signed difference = +0.0135, max |ΔD| = 0.1535 on Maple; Coastline 4 +0.1332,
+                      Mango +0.0889). Values differ because the original dissertation script ran at native
+                      resolution on a single-origin grid cropping bottom/right remainders, whereas the web
+                      pipeline resizes to ≤ 1024 px, pads bottom/right, and takes the 4×4 shifted-grid
+                      minimum. Coastline 2 lacks an image and retains its original dissertation D = 1.9141.
+                    </>
+                  ),
+                },
+                {
+                  text: (
+                    <>
                       <strong className="text-white">Single D value vs. multifractal analysis.</strong>{" "}
                       Box-counting produces a single global D value summarising the entire image.
                       Some structures exhibit different scaling behaviour at different locations
