@@ -7,8 +7,8 @@
  * base64-encoded raw pixels.
  *
  * Tolerance notes:
- *   The JS implementation uses a single fixed-origin grid (no multi-offset
- *   averaging like the Python backend's 4-offset approach). This causes
+ *   The JS implementation uses a single fixed-origin grid (no 4×4 multi-offset
+ *   minimum like the Python backend's /analyze endpoint). This causes
  *   larger grid-alignment error for area-filling fractals (Sierpiński Carpet).
  *   Tolerances are set per-fractal to reflect this known limitation.
  */
@@ -35,7 +35,7 @@ interface FixtureData {
  * Most fractals converge within ±0.05 with a single-origin grid.
  * The Sierpiński Carpet (D ≈ 1.8928) is an area-filling fractal where
  * grid-alignment bias causes a systematic underestimate of ~0.10 without
- * multi-offset averaging. Tolerance is set to ±0.12 to accommodate this.
+ * multi-offset minimum selection. Tolerance is set to ±0.12 to accommodate this.
  */
 const FIXTURES: { id: string; tolerance: number }[] = [
   { id: 'cantor_set',          tolerance: 0.05 },
@@ -64,28 +64,8 @@ describe('boxCountingJs — fractal dimension accuracy', () => {
 
       expect(pixels.length).toBe(fixture.width * fixture.height);
 
-      // DIAGNOSTIC: Count actual 255-valued bytes in decoded pixel array
-      let actualFgCount = 0;
-      for (let i = 0; i < pixels.length; i++) {
-        if (pixels[i] === 255) actualFgCount++;
-      }
-      console.log(
-        `${fractalId}: decoded fg pixels = ${actualFgCount}, ` +
-        `fixture claims = ${fixture.foreground_pixels}, ` +
-        `match = ${actualFgCount === fixture.foreground_pixels}`
-      );
-
       const result = runBoxCountingJs(pixels, fixture.width, fixture.height);
-
       const diff = Math.abs(result.fractal_dimension - fixture.theoretical_dimension);
-
-      // Always log measured vs theoretical for visibility
-      console.log(
-        `${fractalId}: measured D=${result.fractal_dimension.toFixed(4)}, ` +
-        `theoretical D=${fixture.theoretical_dimension}, ` +
-        `diff=${diff.toFixed(4)}, R²=${result.r_squared.toFixed(6)}, ` +
-        `box_sizes=[${result.box_sizes}], box_counts=[${result.box_counts}]`
-      );
 
       expect(diff).toBeLessThanOrEqual(tolerance);
     });
