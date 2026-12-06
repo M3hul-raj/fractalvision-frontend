@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAnalyzerStore } from "@/store/analyzerStore";
 import { analyzeImage } from "@/lib/api/client";
 
@@ -54,16 +54,21 @@ export function useAutoAnalyze() {
     }
   };
 
+  const prevThresholdMethodRef = useRef(thresholdMethod);
+
   // Watch for thresholdMethod, analysisMode, runSensitivity, blurLevel, denoise
   useEffect(() => {
+    const methodChanged = prevThresholdMethodRef.current !== thresholdMethod;
+    prevThresholdMethodRef.current = thresholdMethod;
     if (!originalFile) return;
+    if (methodChanged && analysisMode !== "full_mask") return;
     triggerAnalysis(originalFile);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thresholdMethod, analysisMode, runSensitivity, runRotationSensitivity, blurLevel, denoise]);
 
   // Watch for thresholdValue (debounced)
   useEffect(() => {
-    if (!originalFile || thresholdMethod !== "manual") return;
+    if (!originalFile || analysisMode !== "full_mask" || thresholdMethod !== "manual") return;
     const timer = setTimeout(() => {
       triggerAnalysis(originalFile);
     }, 600);
@@ -73,7 +78,7 @@ export function useAutoAnalyze() {
 
   // Watch for adaptiveBlockSize / adaptiveC (debounced)
   useEffect(() => {
-    if (!originalFile || thresholdMethod !== "adaptive") return;
+    if (!originalFile || analysisMode !== "full_mask" || thresholdMethod !== "adaptive") return;
     const timer = setTimeout(() => {
       triggerAnalysis(originalFile);
     }, 600);

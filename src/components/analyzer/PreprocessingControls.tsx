@@ -25,6 +25,7 @@ export default function PreprocessingControls() {
     isAnalyzing
   } = useAnalyzerStore();
 
+  const thresholdAvailable = analysisMode === "full_mask";
   const sensitivityAvailable = analysisMode === "full_mask" && thresholdMethod !== "adaptive";
 
   return (
@@ -63,34 +64,39 @@ export default function PreprocessingControls() {
         </div>
 
         {/* Threshold Method Section */}
-        <div>
+        <div className={!thresholdAvailable ? "opacity-50" : ""}>
           <h4 className="text-md font-semibold text-gray-300 mb-3">Threshold Method</h4>
+          {!thresholdAvailable && (
+            <p className="text-xs text-gray-400 mb-3">
+              Boundary and Texture modes apply Otsu thresholding automatically.
+            </p>
+          )}
           <div className="space-y-4">
-            <label className={`block p-3 rounded-lg border cursor-pointer transition-colors ${thresholdMethod === "otsu" ? "bg-blue-900/30 border-blue-500" : "border-gray-600 hover:border-gray-500"} ${isAnalyzing ? "opacity-50 pointer-events-none" : ""}`}>
+            <label className={`block p-3 rounded-lg border transition-colors ${thresholdMethod === "otsu" && thresholdAvailable ? "bg-blue-900/30 border-blue-500" : "border-gray-600 hover:border-gray-500"} ${isAnalyzing || !thresholdAvailable ? "opacity-50 pointer-events-none cursor-not-allowed" : "cursor-pointer"}`}>
               <div className="flex items-center">
-                <input type="radio" name="thresholdMethod" value="otsu" checked={thresholdMethod === "otsu"} onChange={() => setThresholdMethod("otsu")} className="mr-3 accent-blue-500" disabled={isAnalyzing} />
+                <input type="radio" name="thresholdMethod" value="otsu" checked={thresholdMethod === "otsu"} onChange={() => setThresholdMethod("otsu")} className="mr-3 accent-blue-500" disabled={isAnalyzing || !thresholdAvailable} />
                 <span className="font-medium text-gray-200">Otsu (Auto)</span>
               </div>
               <p className="text-sm text-gray-400 mt-1 ml-6">Automatically calculates the optimal threshold value.</p>
             </label>
             
-            <label className={`block p-3 rounded-lg border cursor-pointer transition-colors ${thresholdMethod === "adaptive" ? "bg-blue-900/30 border-blue-500" : "border-gray-600 hover:border-gray-500"} ${isAnalyzing ? "opacity-50 pointer-events-none" : ""}`}>
+            <label className={`block p-3 rounded-lg border transition-colors ${thresholdMethod === "adaptive" && thresholdAvailable ? "bg-blue-900/30 border-blue-500" : "border-gray-600 hover:border-gray-500"} ${isAnalyzing || !thresholdAvailable ? "opacity-50 pointer-events-none cursor-not-allowed" : "cursor-pointer"}`}>
               <div className="flex items-center">
-                <input type="radio" name="thresholdMethod" value="adaptive" checked={thresholdMethod === "adaptive"} onChange={() => setThresholdMethod("adaptive")} className="mr-3 accent-blue-500" disabled={isAnalyzing} />
+                <input type="radio" name="thresholdMethod" value="adaptive" checked={thresholdMethod === "adaptive"} onChange={() => setThresholdMethod("adaptive")} className="mr-3 accent-blue-500" disabled={isAnalyzing || !thresholdAvailable} />
                 <span className="font-medium text-gray-200">Adaptive</span>
               </div>
               <p className="text-sm text-gray-400 mt-1 ml-6">Handles uneven lighting by calculating localized thresholds.</p>
             </label>
             
-            <label className={`block p-3 rounded-lg border cursor-pointer transition-colors ${thresholdMethod === "manual" ? "bg-blue-900/30 border-blue-500" : "border-gray-600 hover:border-gray-500"} ${isAnalyzing ? "opacity-50 pointer-events-none" : ""}`}>
+            <label className={`block p-3 rounded-lg border transition-colors ${thresholdMethod === "manual" && thresholdAvailable ? "bg-blue-900/30 border-blue-500" : "border-gray-600 hover:border-gray-500"} ${isAnalyzing || !thresholdAvailable ? "opacity-50 pointer-events-none cursor-not-allowed" : "cursor-pointer"}`}>
               <div className="flex items-center">
-                <input type="radio" name="thresholdMethod" value="manual" checked={thresholdMethod === "manual"} onChange={() => setThresholdMethod("manual")} className="mr-3 accent-blue-500" disabled={isAnalyzing} />
+                <input type="radio" name="thresholdMethod" value="manual" checked={thresholdMethod === "manual"} onChange={() => setThresholdMethod("manual")} className="mr-3 accent-blue-500" disabled={isAnalyzing || !thresholdAvailable} />
                 <span className="font-medium text-gray-200">Manual</span>
               </div>
               <p className="text-sm text-gray-400 mt-1 ml-6">Set a specific integer threshold value (0-255).</p>
             </label>
             
-            {thresholdMethod === "manual" && (
+            {thresholdAvailable && thresholdMethod === "manual" && (
               <div className="mt-4 px-3">
                 <div className="flex justify-between mb-1">
                   <span className="text-sm text-gray-300">Threshold Value</span>
@@ -108,7 +114,7 @@ export default function PreprocessingControls() {
               </div>
             )}
 
-            {thresholdMethod === "adaptive" && (
+            {thresholdAvailable && thresholdMethod === "adaptive" && (
               <div className="mt-4 px-3 space-y-4">
                 <div>
                   <div className="flex justify-between mb-1">

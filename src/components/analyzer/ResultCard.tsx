@@ -48,8 +48,14 @@ export default function ResultCard() {
           <div className="bg-gray-900 rounded px-3 py-2 border border-gray-600">
             <span className="text-gray-500 block uppercase tracking-wider mb-1" style={{ fontSize: '10px' }}>Threshold</span>
             <span className="text-gray-200 capitalize">
-              {lastResponse.threshold_method} 
-              {lastResponse.threshold_method === 'manual' && ` (${lastResponse.threshold_value})`}
+              {lastResponse.analysis_mode !== 'full_mask'
+                ? 'Otsu (auto)'
+                : (
+                  <>
+                    {lastResponse.threshold_method}
+                    {lastResponse.threshold_method === 'manual' && ` (${lastResponse.threshold_value})`}
+                  </>
+                )}
             </span>
           </div>
           <div className="bg-gray-900 rounded px-3 py-2 border border-gray-600">
