@@ -104,8 +104,11 @@ export default function GalleryPage() {
             Dissertation Gallery
           </h1>
           <p className="mt-4 text-lg text-gray-300 max-w-2xl">
-            Explore the original dissertation dataset — leaves, coastlines, and
-            their fractal dimension analysis results.
+            Explore the 12 specimens from the B.Sc. dissertation — leaves and coastlines.
+            For the 11 specimens with stored images, displayed D and R² values are
+            recomputed with this app&apos;s OpenCV pipeline (mean absolute difference 0.0455
+            vs. the printed dissertation tables; max 0.1535 on Maple). Coastline 2 has no
+            stored image and retains its original dissertation value (D = 1.9141).
           </p>
         </div>
 

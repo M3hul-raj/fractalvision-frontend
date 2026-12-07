@@ -20,49 +20,61 @@ import type { Specimen } from "@/types/specimen";
 const splitStorage: StateStorage = {
   getItem: (name) => {
     if (typeof window === 'undefined') return null;
-    const settingsStr = localStorage.getItem(`${name}-settings`);
-    const sessionStr = sessionStorage.getItem(`${name}-session`);
+    try {
+      const settingsStr = localStorage.getItem(`${name}-settings`);
+      const sessionStr = sessionStorage.getItem(`${name}-session`);
 
-    const parsedSettings = settingsStr ? JSON.parse(settingsStr) : { state: {} };
-    const parsedSession = sessionStr ? JSON.parse(sessionStr) : { state: {} };
+      const parsedSettings = settingsStr ? JSON.parse(settingsStr) : { state: {} };
+      const parsedSession = sessionStr ? JSON.parse(sessionStr) : { state: {} };
 
-    return JSON.stringify({
-      state: { ...parsedSettings.state, ...parsedSession.state },
-      version: parsedSettings.version || 0,
-    });
+      return JSON.stringify({
+        state: { ...parsedSettings.state, ...parsedSession.state },
+        version: parsedSettings.version || 0,
+      });
+    } catch {
+      return null;
+    }
   },
   setItem: (name, value) => {
     if (typeof window === 'undefined') return;
-    const parsed = JSON.parse(value);
-    const state = parsed.state;
+    try {
+      const parsed = JSON.parse(value);
+      const state = parsed.state;
 
-    const settingsState = {
-      analysisMode: state.analysisMode,
-      thresholdMethod: state.thresholdMethod,
-      thresholdValue: state.thresholdValue,
-      selectedBoxSize: state.selectedBoxSize,
-      runSensitivity: state.runSensitivity,
-      runRotationSensitivity: state.runRotationSensitivity,
-      adaptiveBlockSize: state.adaptiveBlockSize,
-      adaptiveC: state.adaptiveC,
-      comparisonSpecimen: state.comparisonSpecimen,
-    };
+      const settingsState = {
+        analysisMode: state.analysisMode,
+        thresholdMethod: state.thresholdMethod,
+        thresholdValue: state.thresholdValue,
+        selectedBoxSize: state.selectedBoxSize,
+        runSensitivity: state.runSensitivity,
+        runRotationSensitivity: state.runRotationSensitivity,
+        adaptiveBlockSize: state.adaptiveBlockSize,
+        adaptiveC: state.adaptiveC,
+        comparisonSpecimen: state.comparisonSpecimen,
+      };
 
-    const sessionState = {
-      result: state.result,
-      binaryImageUrl: state.binaryImageUrl,
-      lastResponse: state.lastResponse,
-      blurLevel: state.blurLevel,
-      denoise: state.denoise,
-    };
+      const sessionState = {
+        result: state.result,
+        binaryImageUrl: state.binaryImageUrl,
+        lastResponse: state.lastResponse,
+        blurLevel: state.blurLevel,
+        denoise: state.denoise,
+      };
 
-    localStorage.setItem(`${name}-settings`, JSON.stringify({ state: settingsState, version: parsed.version }));
-    sessionStorage.setItem(`${name}-session`, JSON.stringify({ state: sessionState, version: parsed.version }));
+      localStorage.setItem(`${name}-settings`, JSON.stringify({ state: settingsState, version: parsed.version }));
+      sessionStorage.setItem(`${name}-session`, JSON.stringify({ state: sessionState, version: parsed.version }));
+    } catch {
+      // Ignore storage quota or restricted-mode errors
+    }
   },
   removeItem: (name) => {
     if (typeof window === 'undefined') return;
-    localStorage.removeItem(`${name}-settings`);
-    sessionStorage.removeItem(`${name}-session`);
+    try {
+      localStorage.removeItem(`${name}-settings`);
+      sessionStorage.removeItem(`${name}-session`);
+    } catch {
+      // Ignore restricted-mode storage errors
+    }
   },
 };
 
@@ -151,14 +163,19 @@ export const useAnalyzerStore = create<AnalyzerStore>()(
       // --- Actions ---
       setFile: (file: File) => {
         const url = URL.createObjectURL(file);
-        set({
-          originalFile: file,
-          originalImageUrl: url,
-          binaryImageUrl: null,
-          result: null,
-          selectedBoxSize: null,
-          lastResponse: null,
-          error: null,
+        set((state) => {
+          if (state.originalImageUrl?.startsWith("blob:")) {
+            URL.revokeObjectURL(state.originalImageUrl);
+          }
+          return {
+            originalFile: file,
+            originalImageUrl: url,
+            binaryImageUrl: null,
+            result: null,
+            selectedBoxSize: null,
+            lastResponse: null,
+            error: null,
+          };
         });
       },
 
@@ -237,18 +254,23 @@ export const useAnalyzerStore = create<AnalyzerStore>()(
       },
 
       reset: () => {
-        set({
-          originalFile: null,
-          originalImageUrl: null,
-          binaryImageUrl: null,
-          result: null,
-          processing: { ...initialProcessing },
-          isAnalyzing: false,
-          selectedBoxSize: null,
-          lastResponse: null,
-          error: null,
-          blurLevel: 0,
-          denoise: false,
+        set((state) => {
+          if (state.originalImageUrl?.startsWith("blob:")) {
+            URL.revokeObjectURL(state.originalImageUrl);
+          }
+          return {
+            originalFile: null,
+            originalImageUrl: null,
+            binaryImageUrl: null,
+            result: null,
+            processing: { ...initialProcessing },
+            isAnalyzing: false,
+            selectedBoxSize: null,
+            lastResponse: null,
+            error: null,
+            blurLevel: 0,
+            denoise: false,
+          };
         });
       },
     }),

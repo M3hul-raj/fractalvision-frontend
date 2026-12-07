@@ -41,6 +41,8 @@ export default function LabPage() {
         thresholdValue: store.thresholdValue,
         runSensitivity: store.runSensitivity,
         runRotationSensitivity: store.runRotationSensitivity,
+        blurLevel: store.blurLevel,
+        denoise: store.denoise,
         adaptiveBlockSize: store.adaptiveBlockSize,
         adaptiveC: store.adaptiveC,
       });

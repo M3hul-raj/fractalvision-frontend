@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { Analytics } from "@vercel/analytics/react"; // 1. ADDED IMPORT
+import { Analytics } from "@vercel/analytics/react";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://fractalvision-frontend.vercel.app"),
@@ -24,12 +24,14 @@ export const metadata: Metadata = {
     description:
       "Upload leaves, coastlines, or natural textures and watch their fractal dimension emerge through live box-counting and mathematical visualization.",
     siteName: "FractalVision Lab",
+    images: ["/preview.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "FractalVision Lab",
     description:
       "Compute fractal dimensions of natural patterns using the box-counting method.",
+    images: ["/preview.png"],
   },
 };
 
@@ -44,7 +46,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
-        <Analytics /> {/* 2. ADDED COMPONENT */}
+        <Analytics />
       </body>
     </html>
   );

@@ -10,7 +10,7 @@ npm run benchmark
 
 The script (`scripts/benchmark-wasm.mjs`) loads:
 - **JavaScript:** `src/lib/wasm/boxCountingJs.ts` (transpiled and loaded in the main V8 realm to avoid cross-realm `TypedArray` deoptimization).
-- **WebAssembly:** `public/wasm/box_counting.js` (`7,136` bytes) + `public/wasm/box_counting.wasm` (`13,114` bytes), compiled from `wasm/box_counting.cpp` with Emscripten `6.0.0`, `-O2`, `-s ALLOW_MEMORY_GROWTH=1`, using a flat `Float64Array` (`HEAPF64`) output ABI (`src/lib/wasm/wasmAbi.ts`) instead of JSON strings.
+- **WebAssembly:** `public/wasm/box_counting.js` (`7,134` bytes) + `public/wasm/box_counting.wasm` (`13,114` bytes), compiled from `wasm/box_counting.cpp` with Emscripten `6.0.0`, `-O2`, `-s ALLOW_MEMORY_GROWTH=1`, using a flat `Float64Array` (`HEAPF64`) output ABI (`src/lib/wasm/wasmAbi.ts`) instead of JSON strings.
 
 **Protocol:** `10` warm-up runs followed by `30` alternating JS/WASM runs per case, reporting median execution time, JS/WASM ratio, numerical parity (`|D_js - D_wasm| < 1e-9` and exact `box_counts` match), and a per-phase WASM boundary breakdown.
 
@@ -62,7 +62,3 @@ Baseline ("Before") was measured on `main` right before switching the ABI from J
 1. **Removing JSON strings flipped small/early-exit inputs:** Eliminating `std::ostringstream` / `std::istringstream` inside C++, `UTF8ToString`, and `JSON.parse()` in JS cut `128×128 (dense)` WASM latency from `0.046 ms` down to `0.005 ms` (flipping from `4.07×` slower to `1.96×` faster) and `256×256 (dense)` from `0.056 ms` down to `0.017 ms` (`2.00×` faster), while shrinking `box_counting.wasm` by **90.8%** (`142,163` → `13,114` bytes).
 2. **Why `128×128 (sparse)` is still roughly tied (`1.03×`):** At `16 KiB`, per-call input marshaling (`_malloc` + `HEAPU8.set` + `_free`) still costs nearly as much as the `~0.05 ms` pixel loop, while V8 TurboFan already compiles contiguous `Uint8Array` loops efficiently.
 3. **Why speedup settles at `~1.7×–2.1×` (not `10×`):** Both C++ and JS run the same tight loop over raw bytes with early exit; V8 TurboFan is fast enough on flat typed arrays that WASM's advantage is a realistic `~1.7×–2.1×` once boundary serialization is removed.
-
-## Accurate Resume Sentence
-
-> Replaced JSON string marshaling with a shared Float64 typed-array ABI in a C++ WebAssembly (Emscripten `-O2`) box-counting engine, shrinking the `.wasm` binary by 91% (`142 KB` → `13 KB`), eliminating the small-image regression (`128×128 dense`: `0.046 ms` → `0.005 ms`), and achieving `1.67×–1.90×` median speedup over V8 TypeScript on `1024×1024` fractal fixtures.
